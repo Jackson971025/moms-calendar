@@ -36,25 +36,29 @@ input,select{font-family:inherit}
 h1,h2,h3,p{margin:0}
 .dim{color:var(--dim)} .small{font-size:17px} .bold{font-weight:800}
 
-/* ---------- drifting garden frame — plants at the edges only ---------- */
-.vine{position:fixed;top:-40px;bottom:-40px;width:74px;z-index:0;pointer-events:none;opacity:.62;will-change:transform;--open:.25}
-.vine.left{left:-18px}
-.vine.right{right:-18px}
-.vine.right svg{transform:scaleX(-1)}
-.vine svg{width:100%;height:100%;display:block;overflow:visible}
-@keyframes sway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
-@keyframes swaySoft{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-2deg)}}
-@keyframes leafBreathe{0%,100%{transform:scale(.92) rotate(-3deg)}50%{transform:scale(1.06) rotate(4deg)}}
-.vine .sway{transform-origin:14px 0;animation:sway 7s ease-in-out infinite}
-.vine .sway2{transform-origin:14px 0;animation:sway 9.5s ease-in-out infinite reverse}
-.vine .sway3{transform-origin:14px 0;animation:swaySoft 11s ease-in-out infinite}
-.vine .leaf-open{transform-origin:16px 120px;transform:scale(calc(.72 + var(--open)*.48)) rotate(calc(var(--open)*14deg - 6deg));transition:transform .7s cubic-bezier(.22,.9,.3,1)}
-.vine .leaf-open2{transform-origin:16px 420px;transform:scale(calc(.68 + var(--open)*.55)) rotate(calc(8deg - var(--open)*16deg));transition:transform .7s cubic-bezier(.22,.9,.3,1)}
-.vine .leaf-open3{transform-origin:16px 700px;transform:scale(calc(.75 + var(--open)*.42)) rotate(calc(var(--open)*10deg - 4deg));transition:transform .7s cubic-bezier(.22,.9,.3,1)}
-.vine .breathe{animation:leafBreathe 8s ease-in-out infinite}
-.vine .breathe2{animation:leafBreathe 10.5s ease-in-out infinite reverse}
-@media(max-width:760px){.vine{width:52px;opacity:.5}.vine.left{left:-20px}.vine.right{right:-20px}}
-@media(max-width:520px){.vine{width:40px;opacity:.42}.vine.left{left:-16px}.vine.right{right:-16px}}
+/* ---------- big tropical plants framing both sides ----------
+   Bold flat-illustration plants (monstera, banana leaf, palm, potted
+   plant) lean in from the left and right edges. They sit behind all
+   content (z-index 0) so they never cover text, buttons, or the
+   calendar grid — they fill the page margins and the gaps between
+   cards. Each plant sways on its own timing, its leaves wiggle, and
+   the whole plant bends and drifts with the scroll (JS sets --bend
+   and --drift). */
+.plantside{position:fixed;top:0;bottom:0;width:230px;z-index:0;pointer-events:none}
+.plantside.left{left:0}
+.plantside.right{right:0}
+.plant{position:absolute;will-change:transform;transform:rotate(var(--bend,0deg)) translateY(var(--drift,0px))}
+.plant svg{display:block;width:100%;height:auto;overflow:visible}
+.plantside.right .plant svg{transform:scaleX(-1)}
+.plant-in{transform-origin:50% 94%;animation:plantSway var(--d,8s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes plantSway{0%,100%{transform:rotate(-2.8deg)}50%{transform:rotate(2.8deg)}}
+.lf{transform-box:fill-box;transform-origin:50% 100%;animation:leafWiggle 5.6s ease-in-out infinite}
+.lf2{transform-box:fill-box;transform-origin:50% 100%;animation:leafWiggle 7.4s ease-in-out infinite;animation-delay:-2.4s}
+.lf3{transform-box:fill-box;transform-origin:50% 100%;animation:leafWiggle 6.4s ease-in-out infinite;animation-delay:-4s}
+.lfp{transform-box:fill-box;transform-origin:4% 96%;animation:leafWiggle 8.2s ease-in-out infinite;animation-delay:-1.2s}
+@keyframes leafWiggle{0%,100%{transform:rotate(-3.4deg)}50%{transform:rotate(3.8deg)}}
+@media(max-width:1000px){.plantside{width:195px}.plant{scale:.84}}
+@media(max-width:640px){.plantside{width:160px}.plant{scale:.68}}
 /* soft petals drifting down the whole page — behind all content */
 .petal-field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .petal-field .drift-petal{position:absolute;top:-24px;border-radius:85% 6px 85% 6px;pointer-events:none;opacity:0;animation:pageFall linear infinite}
@@ -155,12 +159,20 @@ section{margin-top:30px}
 .percal-row .nm{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .percal-row .amt{font-weight:900}
 .dot{width:16px;height:16px;border-radius:50%;flex-shrink:0}
-.days{margin-top:20px;display:grid;gap:24px}
-.day h3{font-size:22px;font-weight:600;display:flex;align-items:center;gap:10px}
+.days{margin-top:20px;display:grid;gap:12px}
+.day-acc{background:var(--surface);border-radius:var(--radius);box-shadow:0 1px 2px rgb(38 56 42/.05),0 10px 28px -14px rgb(46 107 69/.28);overflow:hidden}
+.day-head{width:100%;display:flex;align-items:center;gap:12px;background:var(--surface);border:none;color:var(--text);text-align:left;padding:15px 18px;min-height:72px}
+.day-head:active{background:var(--accent-soft)}
+.day-head-main{flex:1;min-width:0}
+.day-head-name{font-size:22px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.2}
+.day-head-sub{display:block;font-size:18px;color:var(--dim);font-weight:700;margin-top:2px;font-family:"Nunito",sans-serif}
+.day-head .chev{font-size:24px;font-weight:900;color:var(--accent);flex-shrink:0;line-height:1;transition:transform .35s ease}
+.day-acc.open .chev{transform:rotate(180deg)}
+.day-body{padding:0 14px 16px}
+.day-body ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+.day-body li{margin:0}
 .today-badge{background:var(--accent);color:#fff;font-size:15px;font-weight:800;border-radius:999px;padding:3px 12px;font-family:"Nunito",sans-serif}
-.nothing{font-size:19px;color:var(--dim);margin:4px 0 0 2px}
-.day ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
-.day li{margin:0}
+.nothing{font-size:19px;color:var(--dim);margin:6px 0 0 4px}
 
 /* ---------- calendars ---------- */
 .cals-list{margin-top:14px;display:grid;gap:12px}
@@ -238,30 +250,62 @@ section{margin-top:30px}
 </head>
 <body>
 
-<!-- drifting side vines — frame the edges only, never over content (decorative) -->
-<div class="vine left" data-drift="0.32" aria-hidden="true">
-  <svg viewBox="0 0 74 900" preserveAspectRatio="xMidYMin slice" fill="none">
-    <path d="M16 -10 C 38 140, 0 290, 18 440 C 36 580, 2 730, 20 910" stroke="#7ba889" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M18 60 C 30 200, 8 340, 20 480" stroke="#9db98f" stroke-width="2" stroke-linecap="round" opacity=".7"/>
-    <g class="sway leaf-open" fill="#4f7d5c"><path d="M17 92 q 30 -7 35 -35 q -28 -2 -35 35Z"/><path d="M17 92 q 12 3 22 -4" stroke="#3c6549" stroke-width="1.6" fill="none"/></g>
-    <g class="sway2 breathe" fill="#87ab7d"><path d="M15 238 q -27 -11 -27 -37 q 25 2 27 37Z"/></g>
-    <g class="sway3 leaf-open2" fill="#5d8a6d"><path d="M18 428 q 29 -5 35 -32 q -28 -3 -35 32Z"/><path d="M18 428 q 13 2 23 -5" stroke="#466e52" stroke-width="1.6" fill="none"/></g>
-    <g class="sway breathe2" fill="#a3bd8d"><path d="M16 590 q -26 -10 -26 -35 q 24 3 26 35Z"/></g>
-    <g class="sway2 leaf-open3" fill="#6f9a72"><path d="M19 762 q 28 -6 33 -31 q -27 -2 -33 31Z"/></g>
-    <g class="sway3" fill="#c9d9a8"><circle cx="34" cy="330" r="5"/><circle cx="10" cy="520" r="4"/><circle cx="36" cy="660" r="4.5"/></g>
-  </svg>
+<!-- big tropical plants framing both sides — bold flat illustrations
+     behind all content, leaning in from the edges (decorative) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="pl-monstera" viewBox="0 0 120 150">
+      <path d="M60 148 C59 124 60 106 60 90" stroke="#256b43" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g class="lf">
+        <path fill="#2e8b57" fill-rule="evenodd" d="M60 4 C87 4 107 27 107 55 C107 85 85 102 60 107 C35 102 13 85 13 55 C13 27 33 4 60 4 Z M15 38 L47 49 L16 60 Z M105 38 L73 49 L104 60 Z M19 76 L49 74 L30 92 Z M101 76 L71 74 L90 92 Z M45 24 m-4 0 a4 8 20 1 0 8 0 a4 8 20 1 0 -8 0 M74 28 m-3.5 0 a3.5 7 20 1 0 7 0 a3.5 7 20 1 0 -7 0 M66 86 m-3 0 a3 6 15 1 0 6 0 a3 6 15 1 0 -6 0"/>
+        <path d="M60 14 C60 42 60 70 60 100" stroke="#1f6b3f" stroke-width="3" fill="none" opacity=".5"/>
+      </g>
+    </symbol>
+    <symbol id="pl-banana" viewBox="0 0 90 175">
+      <path d="M45 173 C44 148 45 128 45 108" stroke="#256b43" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g class="lf2">
+        <path fill="#3da35d" d="M45 3 C67 25 75 62 69 105 C65 130 53 145 45 149 C37 145 25 130 21 105 C15 62 23 25 45 3 Z"/>
+        <path d="M45 8 C45 52 45 100 45 144" stroke="#2b7a44" stroke-width="3" fill="none" opacity=".6"/>
+        <path d="M45 40 C56 44 64 52 68 62 M45 40 C34 44 26 52 22 62 M45 78 C57 82 65 90 69 100 M45 78 C33 82 25 90 21 100" stroke="#2b7a44" stroke-width="2" fill="none" opacity=".45"/>
+      </g>
+    </symbol>
+    <symbol id="pl-broad" viewBox="0 0 130 155">
+      <path d="M65 153 C64 132 65 118 65 104" stroke="#256b43" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g class="lf3">
+        <path fill="#4cab6d" d="M65 6 C99 6 121 35 119 68 C117 105 93 126 65 136 C37 126 13 105 11 68 C9 35 31 6 65 6 Z"/>
+        <path d="M65 14 C65 50 65 88 65 128" stroke="#2b7a44" stroke-width="3" fill="none" opacity=".55"/>
+        <path d="M65 44 C82 48 96 58 104 72 M65 44 C48 48 34 58 26 72 M65 80 C80 84 92 92 100 104 M65 80 C50 84 38 92 30 104" stroke="#2b7a44" stroke-width="2" fill="none" opacity=".4"/>
+      </g>
+    </symbol>
+    <symbol id="pl-palm" viewBox="0 0 160 130">
+      <g class="lfp">
+        <path d="M6 124 C46 62 98 24 152 8" stroke="#256b43" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <path d="M40 84 L30 44 M62 62 L58 20 M86 44 L90 4 M110 28 L120 2 M40 84 L58 116 M66 58 L88 88 M92 40 L116 62 M118 24 L142 38" stroke="#35935e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+    </symbol>
+    <symbol id="pl-pot" viewBox="0 0 130 185">
+      <path d="M65 112 C64 84 64 66 65 48 M65 112 C54 88 44 72 34 60 M65 112 C76 88 86 74 96 62" stroke="#256b43" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path class="lf" fill="#2e8b57" d="M65 50 C54 34 54 14 65 2 C76 14 76 34 65 50 Z"/>
+      <path class="lf2" fill="#43a35f" d="M20 24 C36 26 46 44 38 66 C24 58 15 40 20 24 Z"/>
+      <path class="lf3" fill="#43a35f" d="M110 24 C115 40 106 58 94 66 C84 44 94 26 110 24 Z"/>
+      <ellipse cx="65" cy="107" rx="33" ry="5" fill="#6b4a2f"/>
+      <rect x="30" y="104" width="70" height="15" rx="5" fill="#b85a36"/>
+      <path d="M36 119 L94 119 L87 176 C86 180 82 182 78 182 L52 182 C48 182 44 180 43 176 Z" fill="#cd7046"/>
+      <path d="M39.5 140 L90.5 140 L89 152 L41 152 Z" fill="#b85a36" opacity=".55"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="plantside left" aria-hidden="true">
+  <div class="plant" style="top:-38px;left:-28px;width:200px;--d:7.5s"><div class="plant-in"><svg viewBox="0 0 120 150"><use href="#pl-monstera"/></svg></div></div>
+  <div class="plant" style="top:23%;left:-46px;width:152px;--d:9.5s;--dl:-3s"><div class="plant-in"><svg viewBox="0 0 90 175"><use href="#pl-banana"/></svg></div></div>
+  <div class="plant" style="top:54%;left:-54px;width:168px;--d:8.5s;--dl:-1.5s"><div class="plant-in"><svg viewBox="0 0 130 155"><use href="#pl-broad"/></svg></div></div>
+  <div class="plant" style="bottom:-18px;left:-10px;width:178px;--d:10s;--dl:-5s"><div class="plant-in"><svg viewBox="0 0 130 185"><use href="#pl-pot"/></svg></div></div>
 </div>
-<div class="vine right" data-drift="0.52" aria-hidden="true">
-  <svg viewBox="0 0 74 900" preserveAspectRatio="xMidYMin slice" fill="none">
-    <path d="M16 -10 C 38 140, 0 290, 18 440 C 36 580, 2 730, 20 910" stroke="#84a97f" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M18 110 C 30 250, 8 390, 20 530" stroke="#a7bf97" stroke-width="2" stroke-linecap="round" opacity=".7"/>
-    <g class="sway2 leaf-open" fill="#6f9a72"><path d="M17 150 q 30 -7 35 -35 q -28 -2 -35 35Z"/></g>
-    <g class="sway breathe" fill="#93b184"><path d="M15 318 q -27 -11 -27 -37 q 25 2 27 37Z"/></g>
-    <g class="sway3 leaf-open2" fill="#557f5e"><path d="M18 498 q 29 -5 35 -32 q -28 -3 -35 32Z"/><path d="M18 498 q 13 2 23 -5" stroke="#466e52" stroke-width="1.6" fill="none"/></g>
-    <g class="sway2 breathe2" fill="#a9c08e"><path d="M16 668 q -26 -10 -26 -35 q 24 3 26 35Z"/></g>
-    <g class="sway leaf-open3" fill="#7fae7c"><path d="M19 812 q 28 -6 33 -31 q -27 -2 -33 31Z"/></g>
-    <g class="sway" fill="#d3e0b2"><circle cx="32" cy="240" r="4.5"/><circle cx="12" cy="590" r="5"/><circle cx="34" cy="720" r="4"/></g>
-  </svg>
+<div class="plantside right" aria-hidden="true">
+  <div class="plant" style="top:-12px;right:-36px;width:218px;--d:8s"><div class="plant-in"><svg viewBox="0 0 160 130"><use href="#pl-palm"/></svg></div></div>
+  <div class="plant" style="top:26%;right:-54px;width:162px;--d:9s;--dl:-2s"><div class="plant-in"><svg viewBox="0 0 130 155"><use href="#pl-broad"/></svg></div></div>
+  <div class="plant" style="top:55%;right:-30px;width:192px;--d:7s;--dl:-4s"><div class="plant-in"><svg viewBox="0 0 120 150"><use href="#pl-monstera"/></svg></div></div>
+  <div class="plant" style="bottom:-42px;right:-42px;width:148px;--d:10.5s;--dl:-6s"><div class="plant-in"><svg viewBox="0 0 90 175"><use href="#pl-banana"/></svg></div></div>
 </div>
 
 <!-- soft petals drifting down the whole page (decorative, behind content) -->
@@ -430,6 +474,8 @@ var viewMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 var selectedDay = new Date(today);
 var weekStart = addDays(today, -today.getDay());
 var syncing = false;
+var openDays = {}; /* week day drop-downs: dayKey -> true/false. Days start closed, except Today, which starts open. */
+function isDayOpen(d){ var k=dayKey(d); return openDays[k]!=null ? openDays[k] : sameDay(d,today); }
 
 /* ============================== iCal ============================== */
 function parseICalDate(v){
@@ -682,13 +728,32 @@ function renderWeek(){
   for(var i=0;i<7;i++){
     var d=addDays(weekStart,i);
     var dayEvs=eventsOn(d);
-    html+='<div class="day"><h3 class="font-display">'+DAYS[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate()
-      +(sameDay(d,today)?' <span class="today-badge">Today</span>':"")+'</h3>';
-    if(dayEvs.length) html+='<ul>'+dayEvs.map(function(ev){ return "<li>"+apptRow(ev,false)+"</li>"; }).join("")+'</ul>';
-    else html+='<p class="nothing">Nothing scheduled</p>';
-    html+='</div>';
+    var open=isDayOpen(d);
+    var paySum=0, hasPay=false;
+    dayEvs.forEach(function(ev){ var p=payOf(ev); if(p!=null){ paySum+=p; hasPay=true; } });
+    var sub = dayEvs.length
+      ? dayEvs.length+(dayEvs.length>1?" appointments":" appointment")+(hasPay?" · "+money(paySum):"")
+      : "Nothing scheduled";
+    html+='<div class="day-acc'+(open?" open":"")+'">'
+      +'<button class="day-head" data-acc="'+dayKey(d)+'" aria-expanded="'+(open?"true":"false")+'" aria-label="'+DAYS[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate()+' — tap to '+(open?"close":"open")+'">'
+      +'<span class="day-head-main"><span class="day-head-name font-display">'+DAYS[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate()
+      +(sameDay(d,today)?' <span class="today-badge">Today</span>':"")+'</span>'
+      +'<span class="day-head-sub">'+sub+'</span></span>'
+      +'<span class="chev" aria-hidden="true">▾</span></button>'
+      +'<div class="day-body"'+(open?"":" hidden")+'>'
+      +(dayEvs.length?'<ul>'+dayEvs.map(function(ev){ return "<li>"+apptRow(ev,false)+"</li>"; }).join("")+'</ul>':'<p class="nothing">Nothing scheduled</p>')
+      +'</div></div>';
   }
   $("weekDays").innerHTML=html;
+  document.querySelectorAll("#weekDays .day-head").forEach(function(b){
+    b.addEventListener("click",function(){
+      var acc=b.parentElement, body=acc.querySelector(".day-body");
+      var open=acc.classList.toggle("open");
+      openDays[b.getAttribute("data-acc")]=open;
+      body.hidden=!open;
+      b.setAttribute("aria-expanded", open?"true":"false");
+    });
+  });
   bindApptRows($("weekDays"));
 }
 
@@ -897,25 +962,41 @@ var io=("IntersectionObserver" in window)?new IntersectionObserver(function(entr
 document.querySelectorAll(".reveal").forEach(function(el){ if(io) io.observe(el); else el.classList.add("in"); });
 setTimeout(function(){ document.querySelectorAll(".reveal:not(.in)").forEach(function(el){ el.classList.add("in"); }); },1200);
 
-/* parallax drift on the side vines — they slide slower than the page,
-   and their leaves slowly open and turn as you scroll, like a breeze */
-var vines=document.querySelectorAll(".vine");
-var ticking=false;
-function drift(){
+/* the side plants lean, drift, and wave as the page scrolls — each one
+   bends on its own phase, and a flick of scrolling makes them all lean
+   like a gust passed through, then settle back */
+var plantEls=[];
+document.querySelectorAll(".plantside.left .plant").forEach(function(p){ plantEls.push({el:p,dir:1}); });
+document.querySelectorAll(".plantside.right .plant").forEach(function(p){ plantEls.push({el:p,dir:-1}); });
+var reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var lean=0, leanTarget=0, lastY=window.scrollY||0, lastScrollAt=0, plantLoopOn=false;
+function plantLoop(){
   var y=window.scrollY||0;
-  vines.forEach(function(v,i){
-    var f=parseFloat(v.getAttribute("data-drift")||"0.4");
-    v.style.translate="0 "+(-(y*f)%180)+"px";
-    var phase=(y/340)+(i*1.7);
-    var open=0.5+0.5*Math.sin(phase);
-    v.style.setProperty("--open", open.toFixed(3));
+  lean+=(leanTarget-lean)*0.085;
+  leanTarget*=0.93;
+  plantEls.forEach(function(p,i){
+    var bend=p.dir*lean + Math.sin(y/300 + i*1.35)*2.3;
+    var driftY=Math.sin(y/430 + i*0.9)*9;
+    p.el.style.setProperty("--bend", bend.toFixed(2)+"deg");
+    p.el.style.setProperty("--drift", driftY.toFixed(1)+"px");
   });
   var canopyImg=document.querySelector(".canopy img");
   if(canopyImg) canopyImg.style.translate="0 "+Math.min(y*0.12,26)+"px";
-  ticking=false;
+  if(Math.abs(lean)>0.03 || Math.abs(leanTarget)>0.03 || performance.now()-lastScrollAt<900){ requestAnimationFrame(plantLoop); }
+  else plantLoopOn=false;
 }
-drift();
-window.addEventListener("scroll",function(){ if(!ticking){ ticking=true; requestAnimationFrame(drift); } },{passive:true});
+function kickPlants(){
+  if(reduceMotion || plantLoopOn) return;
+  plantLoopOn=true; requestAnimationFrame(plantLoop);
+}
+window.addEventListener("scroll",function(){
+  var y=window.scrollY||0;
+  var dy=y-lastY; lastY=y;
+  leanTarget=Math.max(-7,Math.min(7, leanTarget + dy*0.055));
+  lastScrollAt=performance.now();
+  kickPlants();
+},{passive:true});
+kickPlants();
 
 /* installable-app manifest, generated in-page so the file stays self-contained */
 try{
