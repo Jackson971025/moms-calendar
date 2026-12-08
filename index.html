@@ -627,7 +627,7 @@ function syncAll(manual){
   if(syncing) return;
   var connected = state.calendars.filter(function(c){ return c.feedUrl; });
   if(!connected.length){
-    if(manual){ toast("Add a calendar link first, then Refresh will fetch it."); state.lastSyncAll=Date.now(); persist(); }
+    if(manual){ toast("Add a calendar link first, then Refresh will fetch it."); }
     renderSyncLine(); return;
   }
   syncing=true; renderSyncLine();
