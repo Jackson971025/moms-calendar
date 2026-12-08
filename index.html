@@ -18,15 +18,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  color-scheme: light dark;
+  color-scheme: light;
   --bg:#f3f1e4; --surface:#fffef8; --surface-warm:#eef3df;
   --text:#26382a; --dim:#425c3c; --border:#dde3c8;
   --accent:#2e6b45; --accent-deep:#1e4d30; --accent-soft:#e3efdb;
   --gold:#c99a3f; --danger:#b3502e; --radius:22px;
   --bar-bg:rgba(255,254,248,.92);
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#141d15; --surface:#1f2c20; --surface-warm:#27351f; --text:#eef4e6; --dim:#a9bfa0; --border:#3a4d36; --accent:#8fd0a4; --accent-deep:#c8ecd4; --accent-soft:#2c4229; --gold:#e0b566; --danger:#eda183; --bar-bg:rgba(31,44,32,.92); }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -39,16 +36,35 @@ input,select{font-family:inherit}
 h1,h2,h3,p{margin:0}
 .dim{color:var(--dim)} .small{font-size:17px} .bold{font-weight:800}
 
-/* ---------- drifting garden frame ---------- */
-.vine{position:fixed;top:0;bottom:0;width:56px;z-index:0;pointer-events:none;opacity:.55;will-change:transform}
-.vine.left{left:-14px}
-.vine.right{right:-14px;transform:scaleX(-1)}
-.vine svg{width:100%;height:120%;display:block}
-@keyframes sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
-.vine .sway{transform-origin:12px 0;animation:sway 7s ease-in-out infinite}
-.vine .sway2{transform-origin:12px 0;animation:sway 9.5s ease-in-out infinite reverse}
-@media(max-width:520px){.vine{width:38px;opacity:.38}}
-@media (prefers-color-scheme: dark){.vine{opacity:.3}}
+/* ---------- drifting garden frame — plants at the edges only ---------- */
+.vine{position:fixed;top:-40px;bottom:-40px;width:74px;z-index:0;pointer-events:none;opacity:.62;will-change:transform;--open:.25}
+.vine.left{left:-18px}
+.vine.right{right:-18px}
+.vine.right svg{transform:scaleX(-1)}
+.vine svg{width:100%;height:100%;display:block;overflow:visible}
+@keyframes sway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
+@keyframes swaySoft{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-2deg)}}
+@keyframes leafBreathe{0%,100%{transform:scale(.92) rotate(-3deg)}50%{transform:scale(1.06) rotate(4deg)}}
+.vine .sway{transform-origin:14px 0;animation:sway 7s ease-in-out infinite}
+.vine .sway2{transform-origin:14px 0;animation:sway 9.5s ease-in-out infinite reverse}
+.vine .sway3{transform-origin:14px 0;animation:swaySoft 11s ease-in-out infinite}
+.vine .leaf-open{transform-origin:16px 120px;transform:scale(calc(.72 + var(--open)*.48)) rotate(calc(var(--open)*14deg - 6deg));transition:transform .7s cubic-bezier(.22,.9,.3,1)}
+.vine .leaf-open2{transform-origin:16px 420px;transform:scale(calc(.68 + var(--open)*.55)) rotate(calc(8deg - var(--open)*16deg));transition:transform .7s cubic-bezier(.22,.9,.3,1)}
+.vine .leaf-open3{transform-origin:16px 700px;transform:scale(calc(.75 + var(--open)*.42)) rotate(calc(var(--open)*10deg - 4deg));transition:transform .7s cubic-bezier(.22,.9,.3,1)}
+.vine .breathe{animation:leafBreathe 8s ease-in-out infinite}
+.vine .breathe2{animation:leafBreathe 10.5s ease-in-out infinite reverse}
+@media(max-width:760px){.vine{width:52px;opacity:.5}.vine.left{left:-20px}.vine.right{right:-20px}}
+@media(max-width:520px){.vine{width:40px;opacity:.42}.vine.left{left:-16px}.vine.right{right:-16px}}
+/* soft petals drifting down the whole page — behind all content */
+.petal-field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.petal-field .drift-petal{position:absolute;top:-24px;border-radius:85% 6px 85% 6px;pointer-events:none;opacity:0;animation:pageFall linear infinite}
+.petal-field .drift-petal.pink{background:#f3cfdd}
+.petal-field .drift-petal.cream{background:#f7e8b8}
+.petal-field .drift-petal.green{background:#bcd8ae}
+@keyframes pageFall{0%{transform:translate3d(0,-30px,0) rotate(0deg);opacity:0}10%{opacity:.55}85%{opacity:.45}100%{transform:translate3d(var(--sway-x,30px),108vh,0) rotate(340deg);opacity:0}}
+/* gentle grow-in for cards as they arrive */
+@keyframes growIn{from{opacity:0;transform:translateY(16px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+.reveal.in{animation:growIn .7s cubic-bezier(.22,.9,.3,1) both}
 
 /* ---------- canopy header ---------- */
 .canopy{position:relative;overflow:hidden;border-radius:0 0 30px 30px}
@@ -56,6 +72,9 @@ h1,h2,h3,p{margin:0}
 @keyframes canopySway{0%,100%{transform:scale(1.04) rotate(-.4deg)}50%{transform:scale(1.04) rotate(.4deg)}}
 .canopy .fade{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 42%,var(--bg))}
 .petal{position:absolute;top:-14px;border-radius:80% 4px 80% 4px;background:#f6e3ec;opacity:0;pointer-events:none;animation:fall linear infinite}
+.canopy .float-leaf{position:absolute;border-radius:85% 6px 85% 6px;background:#7fae7c;opacity:.5;pointer-events:none;animation:leafFloat 9s ease-in-out infinite}
+.canopy .float-leaf.two{background:#a3bd8d;animation-duration:12s;animation-delay:2.5s;animation-direction:reverse}
+@keyframes leafFloat{0%,100%{transform:translateY(0) rotate(-14deg)}50%{transform:translateY(10px) rotate(16deg)}}
 @keyframes fall{0%{transform:translate3d(0,-16px,0) rotate(0deg);opacity:0}12%{opacity:.85}88%{opacity:.7}100%{transform:translate3d(var(--drift,26px),150px,0) rotate(300deg);opacity:0}}
 
 .wrap{max-width:760px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
@@ -209,11 +228,6 @@ section{margin-top:30px}
 .detail-line .k{font-weight:900;flex-shrink:0;min-width:86px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);z-index:70;background:var(--accent-deep);color:#fff;font-size:19px;font-weight:800;border-radius:999px;padding:13px 22px;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;max-width:92vw;text-align:center;box-shadow:0 14px 30px -12px rgb(30 77 48/.6)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media (prefers-color-scheme: dark){
-  /* the dark-mode accent green is light, so filled buttons need dark words on it */
-  .add-btn,.add-cal-top,.primary-btn,.today-badge,.toast{color:#16301d}
-  .daycell.today .num{color:#16301d}
-}
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -224,20 +238,40 @@ section{margin-top:30px}
 </head>
 <body>
 
-<!-- drifting side vines (decorative) -->
-<div class="vine left" data-drift="0.35" aria-hidden="true">
-  <svg viewBox="0 0 60 900" preserveAspectRatio="xMidYMin slice" fill="none">
-    <path d="M14 0 C 34 150, -4 300, 16 450 C 34 590, 0 740, 18 900" stroke="#7ba889" stroke-width="3" stroke-linecap="round"/>
-    <g class="sway" fill="#5d8a6d"><path d="M16 90 q 26 -6 30 -30 q -24 -2 -30 30Z"/><path d="M14 260 q -24 -10 -24 -32 q 22 2 24 32Z"/></g>
-    <g class="sway2" fill="#87ab7d"><path d="M17 430 q 26 -4 31 -28 q -25 -3 -31 28Z"/><path d="M15 610 q -23 -9 -23 -31 q 21 3 23 31Z"/><path d="M18 790 q 25 -5 29 -28 q -23 -2 -29 28Z"/></g>
+<!-- drifting side vines — frame the edges only, never over content (decorative) -->
+<div class="vine left" data-drift="0.32" aria-hidden="true">
+  <svg viewBox="0 0 74 900" preserveAspectRatio="xMidYMin slice" fill="none">
+    <path d="M16 -10 C 38 140, 0 290, 18 440 C 36 580, 2 730, 20 910" stroke="#7ba889" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M18 60 C 30 200, 8 340, 20 480" stroke="#9db98f" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <g class="sway leaf-open" fill="#4f7d5c"><path d="M17 92 q 30 -7 35 -35 q -28 -2 -35 35Z"/><path d="M17 92 q 12 3 22 -4" stroke="#3c6549" stroke-width="1.6" fill="none"/></g>
+    <g class="sway2 breathe" fill="#87ab7d"><path d="M15 238 q -27 -11 -27 -37 q 25 2 27 37Z"/></g>
+    <g class="sway3 leaf-open2" fill="#5d8a6d"><path d="M18 428 q 29 -5 35 -32 q -28 -3 -35 32Z"/><path d="M18 428 q 13 2 23 -5" stroke="#466e52" stroke-width="1.6" fill="none"/></g>
+    <g class="sway breathe2" fill="#a3bd8d"><path d="M16 590 q -26 -10 -26 -35 q 24 3 26 35Z"/></g>
+    <g class="sway2 leaf-open3" fill="#6f9a72"><path d="M19 762 q 28 -6 33 -31 q -27 -2 -33 31Z"/></g>
+    <g class="sway3" fill="#c9d9a8"><circle cx="34" cy="330" r="5"/><circle cx="10" cy="520" r="4"/><circle cx="36" cy="660" r="4.5"/></g>
   </svg>
 </div>
-<div class="vine right" data-drift="0.55" aria-hidden="true">
-  <svg viewBox="0 0 60 900" preserveAspectRatio="xMidYMin slice" fill="none">
-    <path d="M14 0 C 34 150, -4 300, 16 450 C 34 590, 0 740, 18 900" stroke="#7ba889" stroke-width="3" stroke-linecap="round"/>
-    <g class="sway2" fill="#6f9a72"><path d="M16 140 q 26 -6 30 -30 q -24 -2 -30 30Z"/><path d="M14 340 q -24 -10 -24 -32 q 22 2 24 32Z"/></g>
-    <g class="sway" fill="#93b184"><path d="M17 520 q 26 -4 31 -28 q -25 -3 -31 28Z"/><path d="M15 700 q -23 -9 -23 -31 q 21 3 23 31Z"/></g>
+<div class="vine right" data-drift="0.52" aria-hidden="true">
+  <svg viewBox="0 0 74 900" preserveAspectRatio="xMidYMin slice" fill="none">
+    <path d="M16 -10 C 38 140, 0 290, 18 440 C 36 580, 2 730, 20 910" stroke="#84a97f" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M18 110 C 30 250, 8 390, 20 530" stroke="#a7bf97" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <g class="sway2 leaf-open" fill="#6f9a72"><path d="M17 150 q 30 -7 35 -35 q -28 -2 -35 35Z"/></g>
+    <g class="sway breathe" fill="#93b184"><path d="M15 318 q -27 -11 -27 -37 q 25 2 27 37Z"/></g>
+    <g class="sway3 leaf-open2" fill="#557f5e"><path d="M18 498 q 29 -5 35 -32 q -28 -3 -35 32Z"/><path d="M18 498 q 13 2 23 -5" stroke="#466e52" stroke-width="1.6" fill="none"/></g>
+    <g class="sway2 breathe2" fill="#a9c08e"><path d="M16 668 q -26 -10 -26 -35 q 24 3 26 35Z"/></g>
+    <g class="sway leaf-open3" fill="#7fae7c"><path d="M19 812 q 28 -6 33 -31 q -27 -2 -33 31Z"/></g>
+    <g class="sway" fill="#d3e0b2"><circle cx="32" cy="240" r="4.5"/><circle cx="12" cy="590" r="5"/><circle cx="34" cy="720" r="4"/></g>
   </svg>
+</div>
+
+<!-- soft petals drifting down the whole page (decorative, behind content) -->
+<div class="petal-field" aria-hidden="true">
+  <span class="drift-petal pink" style="left:6%;width:13px;height:13px;animation-duration:19s;animation-delay:0s;--sway-x:36px"></span>
+  <span class="drift-petal cream" style="left:18%;width:10px;height:10px;animation-duration:24s;animation-delay:7s;--sway-x:-28px"></span>
+  <span class="drift-petal green" style="left:42%;width:11px;height:11px;animation-duration:22s;animation-delay:13s;--sway-x:24px"></span>
+  <span class="drift-petal pink" style="left:63%;width:12px;height:12px;animation-duration:20s;animation-delay:4s;--sway-x:-34px"></span>
+  <span class="drift-petal cream" style="left:82%;width:10px;height:10px;animation-duration:26s;animation-delay:10s;--sway-x:30px"></span>
+  <span class="drift-petal green" style="left:93%;width:13px;height:13px;animation-duration:21s;animation-delay:16s;--sway-x:-22px"></span>
 </div>
 
 <!-- top app bar -->
@@ -257,6 +291,8 @@ section{margin-top:30px}
   <span class="petal" style="left:58%;width:14px;height:14px;animation-duration:12s;animation-delay:6s;--drift:28px"></span>
   <span class="petal" style="left:79%;width:10px;height:10px;animation-duration:15s;animation-delay:1.5s;--drift:-30px"></span>
   <span class="petal" style="left:90%;width:13px;height:13px;animation-duration:10.5s;animation-delay:8s;--drift:18px"></span>
+  <span class="float-leaf" style="left:8%;top:16px;width:20px;height:20px"></span>
+  <span class="float-leaf two" style="right:10%;top:26px;width:16px;height:16px"></span>
 </header>
 
 <div class="wrap">
@@ -861,14 +897,24 @@ var io=("IntersectionObserver" in window)?new IntersectionObserver(function(entr
 document.querySelectorAll(".reveal").forEach(function(el){ if(io) io.observe(el); else el.classList.add("in"); });
 setTimeout(function(){ document.querySelectorAll(".reveal:not(.in)").forEach(function(el){ el.classList.add("in"); }); },1200);
 
-/* parallax drift on the side vines */
+/* parallax drift on the side vines — they slide slower than the page,
+   and their leaves slowly open and turn as you scroll, like a breeze */
 var vines=document.querySelectorAll(".vine");
 var ticking=false;
 function drift(){
   var y=window.scrollY||0;
-  vines.forEach(function(v){ var f=parseFloat(v.getAttribute("data-drift")||"0.4"); v.style.translate="0 "+(-(y*f)%160)+"px"; });
+  vines.forEach(function(v,i){
+    var f=parseFloat(v.getAttribute("data-drift")||"0.4");
+    v.style.translate="0 "+(-(y*f)%180)+"px";
+    var phase=(y/340)+(i*1.7);
+    var open=0.5+0.5*Math.sin(phase);
+    v.style.setProperty("--open", open.toFixed(3));
+  });
+  var canopyImg=document.querySelector(".canopy img");
+  if(canopyImg) canopyImg.style.translate="0 "+Math.min(y*0.12,26)+"px";
   ticking=false;
 }
+drift();
 window.addEventListener("scroll",function(){ if(!ticking){ ticking=true; requestAnimationFrame(drift); } },{passive:true});
 
 /* installable-app manifest, generated in-page so the file stays self-contained */
